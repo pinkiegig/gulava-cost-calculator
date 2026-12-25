@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Perfume Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#eef6f3; --card:#ffffff; --ink:#12312c; --muted:#4d6b64; --faint:#7d968f;
+    --teal:#0d9488; --teal-dark:#0f766e; --teal-soft:#e0f2ef;
+    --coral:#f0654a; --coral-soft:#ffe9e3;
+    --green:#16a34a; --green-soft:#e3f6e9; --red:#dc2626;
+    --line:#d8e8e2; --radius:20px; --shadow:0 6px 24px rgba(15,80,70,.08);
+  }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:
+      radial-gradient(800px 420px at 90% -60px, rgba(13,148,136,.18), transparent 62%),
+      radial-gradient(640px 400px at -10% 260px, rgba(240,101,74,.14), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    font-size:16px; line-height:1.45; overflow-x:hidden;
+    padding-bottom:calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 92px);
+  }
+  .wrap{ width:100%; max-width:1160px; margin:0 auto; padding:22px 14px 40px; }
+  header{
+    text-align:center; padding:28px 16px 26px; margin-bottom:20px;
+    background:linear-gradient(135deg, #0f766e, #0d9488 55%, #14b8a6);
+    border-radius:24px; color:#fff; box-shadow:var(--shadow);
+  }
+  header .icon{
+    width:56px; height:56px; margin:0 auto 12px; border-radius:18px;
+    background:rgba(255,255,255,.18);
+    display:flex; align-items:center; justify-content:center; font-size:1.7rem;
+  }
+  h1{ font-size:clamp(1.9rem, 7vw, 2.8rem); font-weight:800; margin:0 0 6px; letter-spacing:-.01em; }
+  .sub{ margin:0; color:rgba(255,255,255,.92); font-size:1rem; }
+  .sub strong{ color:#fff; }
+  .layout{ display:grid; grid-template-columns:minmax(0,1fr); gap:18px; align-items:start; }
+  .inputs-col,.results-col,.card,.field,.grid2>*{ min-width:0; }
+  @media (min-width:920px){
+    .layout{ grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:24px; }
+    .results-col{ position:sticky; top:18px; }
+    body{ padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    .sticky-bar{ display:none !important; }
+  }
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px 18px; margin-bottom:18px; box-shadow:var(--shadow);
+  }
+  .card h2{
+    font-size:1.28rem; font-weight:800; margin:0 0 4px; color:var(--ink);
+    display:flex; align-items:center; gap:11px;
+  }
+  .card h2 .no{
+    font-size:.92rem; font-weight:800; color:#fff;
+    background:linear-gradient(135deg, var(--teal), var(--teal-dark));
+    width:32px; height:32px; border-radius:11px;
+    display:inline-flex; align-items:center; justify-content:center; flex:none;
+  }
+  .card h2 .no.coral{ background:linear-gradient(135deg, var(--coral), #d94f33); font-size:1rem; }
+  .card .hint{ margin:0 0 16px 43px; color:var(--faint); font-size:.93rem; }
+  .field{ margin-bottom:16px; }
+  .field:last-child{ margin-bottom:0; }
+  .field label{
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    font-weight:700; margin-bottom:8px; font-size:.98rem;
+  }
+  .field label .val{
+    color:var(--teal-dark); background:var(--teal-soft);
+    padding:3px 12px; border-radius:999px; font-weight:800; white-space:nowrap;
+  }
+  .input-row{
+    display:flex; align-items:stretch;
+    background:#f7fbfa; border:2px solid var(--line); border-radius:14px; overflow:hidden;
+  }
+  .input-row:focus-within{ border-color:var(--teal); box-shadow:0 0 0 4px rgba(13,148,136,.15); background:#fff; }
+  .input-row .prefix{
+    display:flex; align-items:center; padding:0 2px 0 6px;
+    color:var(--faint); font-weight:700; font-size:.95rem; white-space:nowrap;
+  }
+  .input-row .suffix{
+    display:flex; align-items:center; padding:0 6px 0 2px;
+    color:var(--faint); font-weight:700; white-space:nowrap;
+  }
+  .input-row input{
+    flex:1; min-width:0; width:100%;
+    background:transparent; border:0; outline:0; color:var(--ink);
+    font-family:inherit; font-size:1.15rem; font-weight:700;
+    padding:12px 8px; min-height:52px; text-align:center;
+    -moz-appearance:textfield; appearance:textfield;
+  }
+  .input-row input::-webkit-outer-spin-button,
+  .input-row input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+  .stepper{
+    flex:none; width:48px; min-width:48px; min-height:52px; align-self:stretch;
+    background:var(--teal-soft); border:0; color:var(--teal-dark);
+    font-family:inherit; font-size:1.5rem; font-weight:800; line-height:1;
+    cursor:pointer; display:inline-flex; align-items:center; justify-content:center;
+    -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  }
+  .stepper:active{ background:var(--teal); color:#fff; }
+  .slider-row{ display:flex; align-items:center; gap:8px; }
+  .slider-row input[type="range"]{ flex:1; min-width:0; }
+  .slider-row .stepper{ width:48px; height:48px; min-height:48px; border-radius:14px; align-self:center; }
+  .grid2{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; }
+  @media (max-width:560px){
+    .grid2{ grid-template-columns:1fr; }
+    .grid2.keep{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+    .grid2.keep .prefix{ display:none; }
+    #qty ~ .suffix{ display:none; }
+    .card{ padding:18px 14px; }
+    .card .hint{ margin-left:0; }
+    .input-row input{ font-size:1.08rem; padding:12px 4px; }
+    .stepper{ width:44px; min-width:44px; }
+  }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .chip{
+    font-family:inherit; font-size:.95rem; font-weight:700;
+    color:var(--muted); background:#fff;
+    border:2px solid var(--line); border-radius:999px;
+    padding:10px 16px; min-height:44px; cursor:pointer;
+    -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  }
+  .chip:active{ transform:scale(.97); }
+  .chip.active{ background:var(--teal); border-color:var(--teal); color:#fff; }
+  input[type="range"]{
+    -webkit-appearance:none; appearance:none;
+    width:100%; height:48px; background:transparent; cursor:pointer; margin:0;
+  }
+  input[type="range"]::-webkit-slider-runnable-track{
+    height:8px; border-radius:4px;
+    background:linear-gradient(90deg, var(--coral) var(--fill,44%), #dcebe6 var(--fill,44%));
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:30px; height:30px; border-radius:50%;
+    background:#fff; border:4px solid var(--coral);
+    box-shadow:0 2px 8px rgba(240,101,74,.4); margin-top:-11px;
+  }
+  input[type="range"]::-moz-range-track{ height:8px; border-radius:4px; background:#dcebe6; }
+  input[type="range"]::-moz-range-progress{ height:8px; border-radius:4px; background:var(--coral); }
+  input[type="range"]::-moz-range-thumb{
+    width:22px; height:22px; border-radius:50%;
+    background:#fff; border:4px solid var(--coral); box-shadow:0 2px 8px rgba(240,101,74,.4);
+  }
+  .scale{ display:flex; justify-content:space-between; color:var(--faint); font-size:.82rem; font-weight:600; padding:0 56px; margin-top:-4px; }
+  @media (max-width:560px){ .scale{ padding:0 52px; } }
+  .note{
+    border:2px solid #bfe3da; border-radius:14px; background:var(--teal-soft);
+    padding:13px 15px; font-size:.96rem; color:var(--ink); margin-top:14px;
+  }
+  .note strong{ color:var(--teal-dark); }
+  .note.warn{ border-color:#f3b8ab; background:var(--coral-soft); }
+  .note.warn strong{ color:#c2410c; }
+  .small-note{ color:var(--faint); font-size:.9rem; margin:10px 2px 0; }
+  .results-card{ padding:0; overflow:hidden; }
+  .results-head{
+    padding:20px 18px 16px;
+    background:linear-gradient(135deg, #fff7f2, #e9f6f2);
+    border-bottom:1px solid var(--line);
+  }
+  .results-head p{ margin:2px 0 0 43px; color:var(--muted); font-size:.95rem; font-weight:600; }
+  @media (max-width:560px){ .results-head p{ margin-left:0; } }
+  .big-numbers{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; padding:18px 18px 8px; }
+  .big{ border-radius:16px; padding:16px; }
+  .big.cost{ background:var(--teal-soft); }
+  .big.profit{ background:var(--green-soft); }
+  .big.profit.loss{ background:#fde8e8; }
+  .big .label{ color:var(--muted); font-size:.8rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase; }
+  .big .amount{ font-size:clamp(1.55rem, 6.5vw, 2.2rem); font-weight:800; line-height:1.12; margin-top:3px; overflow-wrap:anywhere; }
+  .big.cost .amount{ color:var(--teal-dark); }
+  .big.profit .amount{ color:var(--green); }
+  .big.profit.loss .amount{ color:var(--red); }
+  .big .detail{ color:var(--muted); font-size:.9rem; margin-top:2px; font-weight:600; }
+  @media (max-width:400px){ .big-numbers{ grid-template-columns:1fr; } }
+  table.chart{ width:100%; border-collapse:collapse; margin:6px 0 4px; }
+  table.chart th, table.chart td{ padding:12px 18px; text-align:left; vertical-align:top; }
+  table.chart thead th{
+    color:var(--faint); font-size:.78rem; font-weight:800;
+    letter-spacing:.06em; text-transform:uppercase;
+    border-bottom:1px solid var(--line); padding-bottom:8px;
+  }
+  table.chart td.amt, table.chart th.amt{ text-align:right; white-space:nowrap; font-weight:800; }
+  table.chart tbody tr{ border-bottom:1px solid #edf4f1; }
+  table.chart .item{ font-weight:700; }
+  table.chart .item small{ display:block; font-weight:500; color:var(--faint); font-size:.86rem; margin-top:1px; }
+  .bar{ display:block; height:6px; border-radius:3px; background:#e6f0ec; margin-top:8px; overflow:hidden; max-width:280px; }
+  .bar i{ display:block; height:100%; border-radius:3px; background:linear-gradient(90deg, var(--teal), var(--coral)); transition:width .25s ease; }
+  table.chart tr.total td{
+    border-top:2px solid var(--line); border-bottom:0;
+    font-size:1.08rem; font-weight:800; padding-top:15px; padding-bottom:6px;
+  }
+  table.chart tr.total .amt{ color:var(--teal-dark); font-size:1.35rem; }
+  table.chart tr:last-child td{ padding-bottom:16px; }
+  .facts{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; padding:14px 18px 20px; }
+  .fact{ background:#f7fbfa; border:1px solid var(--line); border-radius:16px; padding:14px 15px; }
+  .fact .label{ color:var(--faint); font-size:.78rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; }
+  .fact .value{ font-size:1.25rem; font-weight:800; margin-top:3px; color:var(--ink); overflow-wrap:anywhere; }
+  .fact .detail{ color:var(--muted); font-size:.88rem; margin-top:1px; font-weight:500; }
+  .actions{ display:flex; gap:10px; flex-wrap:wrap; padding:0 18px 20px; align-items:center; }
+  .btn{
+    font-family:inherit; font-size:1rem; font-weight:800;
+    border-radius:14px; padding:14px 20px; min-height:52px; cursor:pointer;
+    border:2px solid var(--coral); background:var(--coral); color:#fff; flex:1 1 220px;
+    -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  }
+  .btn:active{ transform:translateY(1px); }
+  .btn.ghost{ background:#fff; color:var(--teal-dark); border-color:var(--teal); flex:0 1 auto; }
+  .copied{ color:var(--green); font-weight:700; min-height:24px; flex-basis:100%; }
+  table.compare{ width:100%; border-collapse:collapse; }
+  table.compare th, table.compare td{ padding:11px 8px; text-align:right; white-space:nowrap; }
+  table.compare th:last-child, table.compare td:last-child{ white-space:normal; }
+  table.compare th:first-child, table.compare td:first-child{ text-align:left; }
+  table.compare thead th{ color:var(--faint); font-size:.78rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; border-bottom:1px solid var(--line); }
+  table.compare tbody tr{ border-bottom:1px solid #edf4f1; }
+  table.compare tr.current td{ background:var(--teal-soft); color:var(--teal-dark); font-weight:800; }
+  table.compare tr.current td:first-child{ border-radius:10px 0 0 10px; }
+  table.compare tr.current td:last-child{ border-radius:0 10px 10px 0; }
+  @media (max-width:620px){
+    table.compare th, table.compare td{ padding:10px 5px; font-size:.9rem; }
+    table.compare .hide-sm{ display:none; }
+  }
+  footer{ text-align:center; color:var(--faint); font-size:.92rem; font-weight:600; padding:8px 10px 0; }
+  .sticky-bar{
+    position:fixed; left:0; right:0; bottom:0; z-index:20;
+    background:rgba(255,255,255,.97); backdrop-filter:blur(8px);
+    border-top:2px solid var(--line); box-shadow:0 -6px 24px rgba(15,80,70,.12);
+    padding:10px 14px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    display:flex; align-items:center; gap:12px;
+  }
+  .sticky-bar .cell{ flex:1; min-width:0; }
+  .sticky-bar .label{ color:var(--faint); font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; }
+  .sticky-bar .amount{ font-size:1.28rem; font-weight:800; line-height:1.15; white-space:nowrap; }
+  .sticky-bar .amount.teal{ color:var(--teal-dark); }
+  .sticky-bar .amount.green{ color:var(--green); }
+  .sticky-bar .amount.red{ color:var(--red); }
+  .sticky-bar a{
+    color:#fff; background:var(--coral); font-weight:800; text-decoration:none;
+    border-radius:12px; padding:13px 16px; min-height:50px;
+    display:inline-flex; align-items:center; white-space:nowrap;
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .bar i{ transition:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="icon" aria-hidden="true">&#127800;</div>
+    <h1>Perfume Calculator</h1>
+    <p class="sub">Koi bhi rate badlo &mdash; <strong>kharcha, munafa aur chart</strong> foran samne.<br>Bar bar hisaab nikalne ki tension khatam.</p>
+  </header>
+
+  <div class="layout">
+    <!-- ================= INPUTS ================= -->
+    <div class="inputs-col">
+
+      <section class="card" aria-labelledby="h-bottle">
+        <h2 id="h-bottle"><span class="no">1</span> Bottle aur Oil</h2>
+        <p class="hint">Bottle kitni bari hai aur us mein oil kitna percent dalna hai.</p>
+
+        <div class="field">
+          <label for="size">Bottle size</label>
+          <div class="input-row">
+            <input id="size" type="number" inputmode="decimal" min="1" max="1000" step="1" value="50">
+            <span class="suffix">ml</span>
+          </div>
+          <div class="chips" data-chips-for="size">
+            <button type="button" class="chip" data-value="30">30 ml</button>
+            <button type="button" class="chip active" data-value="50">50 ml</button>
+            <button type="button" class="chip" data-value="100">100 ml</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="oilPct">Oil kitna percent <span class="val" id="oilPctVal">25%</span></label>
+          <div class="slider-row">
+            <button type="button" class="stepper" data-step-target="oilPct" data-dir="-1" aria-label="Oil percent kam karo">&minus;</button>
+            <input id="oilPct" type="range" min="5" max="50" step="1" value="25" aria-describedby="lastingNote">
+            <button type="button" class="stepper" data-step-target="oilPct" data-dir="1" aria-label="Oil percent zyada karo">+</button>
+          </div>
+          <div class="scale"><span>5%</span><span>15%</span><span>25%</span><span>35%</span><span>50%</span></div>
+          <div class="chips" data-chips-for="oilPct">
+            <button type="button" class="chip" data-value="15">15% &middot; halki</button>
+            <button type="button" class="chip" data-value="20">20%</button>
+            <button type="button" class="chip active" data-value="25">25% &middot; best</button>
+            <button type="button" class="chip" data-value="30">30% &middot; extrait</button>
+          </div>
+          <div class="note" id="lastingNote" role="status"></div>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="oilPrice">Oil ki qeemat (per kilo)</label>
+            <div class="input-row">
+              <span class="prefix">Rs.</span>
+              <input id="oilPrice" type="number" inputmode="numeric" min="0" step="100" value="30000">
+            </div>
+          </div>
+          <div class="field">
+            <label for="alcoholRate">Alcohol / base (per ml)</label>
+            <div class="input-row">
+              <span class="prefix">Rs.</span>
+              <input id="alcoholRate" type="number" inputmode="decimal" min="0" step="0.5" value="0">
+            </div>
+          </div>
+        </div>
+        <p class="small-note" id="oilPerMlNote"></p>
+        <p class="small-note">Alcohol ka rate abhi 0 rakha hai kyun ke woh packing wale kharche mein shamil samjha gaya tha. Alag rate maloom ho to yahan dal dein, hisaab khud theek ho jayega.</p>
+
+        <div class="field" style="margin-top:16px">
+          <label for="density">Oil density (gram per ml) &mdash; sirf wazan wale hisaab ke liye</label>
+          <div class="input-row">
+            <input id="density" type="number" inputmode="decimal" min="0.5" max="1.5" step="0.01" value="1">
+            <span class="suffix">g/ml</span>
+          </div>
+          <p class="small-note">Gram aur ml same nahi hote: 100 ml oil ka wazan takreeban 90&ndash;96 gram hota hai. Abhi hisaab asaan rakhne ke liye 1 kilo = 1000 ml rakha hai (density 1). Asal density maloom ho &mdash; maslan 0.92 &mdash; to woh dal dein, per ml cost khud kam ho jayegi.</p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-packing">
+        <h2 id="h-packing"><span class="no">2</span> Packing ka kharcha</h2>
+        <p class="hint">Bottle, box, sticker aur chhote motay kharche &mdash; per bottle.</p>
+        <div class="grid2 keep">
+          <div class="field">
+            <label for="bottleCost">Bottle</label>
+            <div class="input-row"><span class="prefix">Rs.</span><input id="bottleCost" type="number" inputmode="numeric" min="0" step="10" value="200"></div>
+          </div>
+          <div class="field">
+            <label for="boxCost">Box (normal)</label>
+            <div class="input-row"><span class="prefix">Rs.</span><input id="boxCost" type="number" inputmode="numeric" min="0" step="10" value="200"></div>
+          </div>
+          <div class="field">
+            <label for="stickerCost">Sticker</label>
+            <div class="input-row"><span class="prefix">Rs.</span><input id="stickerCost" type="number" inputmode="numeric" min="0" step="5" value="30"></div>
+          </div>
+          <div class="field">
+            <label for="packingCost">Packing + chhote kharche</label>
+            <div class="input-row"><span class="prefix">Rs.</span><input id="packingCost" type="number" inputmode="numeric" min="0" step="10" value="70"></div>
+          </div>
+        </div>
+        <p class="small-note" id="packingTotalNote"></p>
+      </section>
+
+      <section class="card" aria-labelledby="h-marketing">
+        <h2 id="h-marketing"><span class="no">3</span> Delivery aur Ads</h2>
+        <p class="hint">Free home delivery aur Meta Ads &mdash; per bottle kharcha.</p>
+        <div class="grid2 keep">
+          <div class="field">
+            <label for="deliveryCost">Free home delivery</label>
+            <div class="input-row"><span class="prefix">Rs.</span><input id="deliveryCost" type="number" inputmode="numeric" min="0" step="10" value="200"></div>
+          </div>
+          <div class="field">
+            <label for="adsCost">Meta Ads (per bottle)</label>
+            <div class="input-row"><span class="prefix">Rs.</span><input id="adsCost" type="number" inputmode="numeric" min="0" step="10" value="200"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-selling">
+        <h2 id="h-selling"><span class="no">4</span> Selling price aur Batch</h2>
+        <p class="hint">Bottle kitne ki bechni hai, aur ek dafa mein kitni bottles banani hain.</p>
+
+        <div class="field">
+          <label for="sellingPrice">Selling price (per bottle)</label>
+          <div class="input-row">
+            <span class="prefix">Rs.</span>
+            <input id="sellingPrice" type="number" inputmode="numeric" min="0" step="50" value="2499">
+          </div>
+          <div class="chips" data-chips-for="sellingPrice">
+            <button type="button" class="chip" data-value="1999">Rs. 1,999</button>
+            <button type="button" class="chip active" data-value="2499">Rs. 2,499</button>
+            <button type="button" class="chip" data-value="2999">Rs. 2,999</button>
+            <button type="button" class="chip" data-value="3999">Rs. 3,999</button>
+          </div>
+        </div>
+
+        <div class="grid2 keep">
+          <div class="field">
+            <label for="qty">Kitni bottles banani hain</label>
+            <div class="input-row">
+              <input id="qty" type="number" inputmode="numeric" min="1" step="1" value="80">
+              <span class="suffix">bottles</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="targetMargin">Chaha gaya munafa</label>
+            <div class="input-row">
+              <input id="targetMargin" type="number" inputmode="numeric" min="0" max="90" step="5" value="50">
+              <span class="suffix">%</span>
+            </div>
+          </div>
+        </div>
+        <p class="small-note">Margin ka matlab: selling price ka kitna percent munafa ho. Isi hisaab se neeche suggested price bhi diya hai.</p>
+      </section>
+    </div>
+
+    <!-- ================= RESULTS ================= -->
+    <div class="results-col">
+      <section class="card results-card" id="chart" aria-labelledby="h-chart">
+        <div class="results-head">
+          <h2 id="h-chart"><span class="no coral">&#128200;</span> Kharcha Chart</h2>
+          <p id="chartSub">50 ml bottle &middot; 25% oil</p>
+        </div>
+
+        <div class="big-numbers">
+          <div class="big cost">
+            <div class="label">Total cost / bottle</div>
+            <div class="amount" id="totalCost" aria-live="polite">Rs. 1,275</div>
+            <div class="detail">sab kharche mila kar</div>
+          </div>
+          <div class="big profit" id="profitBox">
+            <div class="label">Munafa / bottle</div>
+            <div class="amount" id="profit" aria-live="polite">Rs. 1,224</div>
+            <div class="detail" id="profitDetail">49% margin</div>
+          </div>
+        </div>
+
+        <table class="chart">
+          <thead>
+            <tr><th>Kharcha</th><th class="amt">Rupees</th></tr>
+          </thead>
+          <tbody id="chartBody"></tbody>
+        </table>
+
+        <div class="facts">
+          <div class="fact">
+            <div class="label">Oil per bottle</div>
+            <div class="value" id="factOilMl">12.5 ml</div>
+            <div class="detail" id="factOilDetail">+ 37.5 ml alcohol / base</div>
+          </div>
+          <div class="fact">
+            <div class="label">1 kilo oil se bottles</div>
+            <div class="value" id="factPerKilo">80 bottles</div>
+            <div class="detail" id="factPerKiloDetail">is size aur percent par</div>
+          </div>
+          <div class="fact">
+            <div class="label">Suggested price</div>
+            <div class="value" id="factSuggested">Rs. 2,549</div>
+            <div class="detail" id="factSuggestedDetail">50% margin ke liye, 99 wale rate par round up</div>
+          </div>
+          <div class="fact">
+            <div class="label">Break-even price</div>
+            <div class="value" id="factBreakeven">Rs. 1,275</div>
+            <div class="detail">is se neeche nuqsan hai</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn" id="copyBtn">Chart copy karo (WhatsApp ke liye)</button>
+          <button type="button" class="btn ghost" id="resetBtn">Asal rates par wapas</button>
+          <span class="copied" id="copiedMsg" role="status"></span>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-batch">
+        <h2 id="h-batch"><span class="no coral">&#128230;</span> Poora Batch</h2>
+        <p class="hint" id="batchSub">80 bottles ka hisaab</p>
+        <div class="facts" style="padding:0">
+          <div class="fact">
+            <div class="label">Oil chahiye</div>
+            <div class="value" id="batchOil">1,000 ml</div>
+            <div class="detail" id="batchOilDetail">takreeban 1 kilo</div>
+          </div>
+          <div class="fact">
+            <div class="label">Alcohol / base chahiye</div>
+            <div class="value" id="batchBase">3,000 ml</div>
+            <div class="detail">3 litre</div>
+          </div>
+          <div class="fact">
+            <div class="label">Batch ki total cost</div>
+            <div class="value" id="batchCost">Rs. 1,02,000</div>
+            <div class="detail">sab kharche mila kar</div>
+          </div>
+          <div class="fact">
+            <div class="label">Batch ka munafa</div>
+            <div class="value" id="batchProfit">Rs. 97,920</div>
+            <div class="detail" id="batchRevenue">sale Rs. 1,99,920</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-compare">
+        <h2 id="h-compare"><span class="no coral">&#9878;</span> Oil Percent ka Muqabla</h2>
+        <p class="hint">Wahi bottle, wahi rates &mdash; sirf oil percent badla hai. Lasting andaza hai, asal lasting oil ki quality par bhi hoti hai.</p>
+        <div class="compare-scroll">
+          <table class="compare">
+            <thead>
+              <tr>
+                <th>Oil %</th>
+                <th class="hide-sm">Oil ml</th>
+                <th>Total cost</th>
+                <th>Munafa</th>
+                <th>Lasting andaza</th>
+              </tr>
+            </thead>
+            <tbody id="compareBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer>Perfume Calculator &mdash; kharcha, munafa, sab ek jagah</footer>
+</div>
+
+<div class="sticky-bar">
+  <div class="cell">
+    <div class="label">Cost / bottle</div>
+    <div class="amount teal" id="stickyCost">Rs. 1,275</div>
+  </div>
+  <div class="cell">
+    <div class="label">Munafa / bottle</div>
+    <div class="amount green" id="stickyProfit">Rs. 1,224</div>
+  </div>
+  <a href="#chart">Chart dekho</a>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var DEFAULTS = {
+    size:50, oilPct:25, oilPrice:30000, alcoholRate:0, density:1,
+    bottleCost:200, boxCost:200, stickerCost:30, packingCost:70,
+    deliveryCost:200, adsCost:200, sellingPrice:2499, qty:80, targetMargin:50
+  };
+  var ids = Object.keys(DEFAULTS);
+  var el = {};
+  ids.forEach(function(id){ el[id] = document.getElementById(id); });
+
+  function num(id){
+    var v = parseFloat(el[id].value);
+    return isFinite(v) && v >= 0 ? v : 0;
+  }
+  function fmtRs(v){
+    var neg = v < 0;
+    var s = Math.round(Math.abs(v)).toLocaleString("en-IN");
+    return (neg ? "- Rs. " : "Rs. ") + s;
+  }
+  function fmtNum(v, digits){
+    return v.toLocaleString("en-IN", {minimumFractionDigits:0, maximumFractionDigits:digits});
+  }
+  function lastingText(pct){
+    if (pct < 15) return "3-4 ghante, halki";
+    if (pct < 20) return "4-5 ghante";
+    if (pct <= 25) return "6-8 ghante";
+    if (pct <= 32) return "8-10 ghante";
+    if (pct < 45) return "10+ ghante, bhaari";
+    return "bohat bhaari, spray mushkil";
+  }
+
+  var lastSummary = "";
+
+  function calc(){
+    var size = Math.max(num("size"), 1);
+    var pct = Math.min(Math.max(num("oilPct"), 0), 100);
+    var oilPrice = num("oilPrice");
+    var density = num("density") > 0 ? num("density") : 1;
+    var alcoholRate = num("alcoholRate");
+    var price = num("sellingPrice");
+    var qty = Math.max(Math.round(num("qty")), 1);
+    var targetMargin = Math.min(num("targetMargin"), 90);
+
+    var oilMl = size * pct / 100;
+    var baseMl = size - oilMl;
+    var oilPerMl = oilPrice * density / 1000;
+    var oilCost = oilMl * oilPerMl;
+    var alcoholCost = baseMl * alcoholRate;
+
+    var rows = [
+      { name:"Perfume oil", detail: fmtNum(oilMl,1) + " ml (" + pct + "%) @ " + fmtRs(oilPerMl) + "/ml", amount: oilCost },
+      { name:"Alcohol / base", detail: fmtNum(baseMl,1) + " ml" + (alcoholRate > 0 ? " @ " + fmtRs(alcoholRate) + "/ml" : " (rate 0 rakha hai)"), amount: alcoholCost },
+      { name:"Bottle", detail:"", amount: num("bottleCost") },
+      { name:"Box (normal)", detail:"", amount: num("boxCost") },
+      { name:"Sticker", detail:"", amount: num("stickerCost") },
+      { name:"Packing + chhote kharche", detail:"checking, packing waghera", amount: num("packingCost") },
+      { name:"Free home delivery", detail:"customer ke liye free, kharcha hamara", amount: num("deliveryCost") },
+      { name:"Meta Ads", detail:"per bottle andaza", amount: num("adsCost") }
+    ];
+    var total = rows.reduce(function(s,r){ return s + r.amount; }, 0);
+    var profit = price - total;
+    var margin = price > 0 ? profit / price * 100 : 0;
+    var markup = total > 0 ? profit / total * 100 : 0;
+    var packingTotal = num("bottleCost") + num("boxCost") + num("stickerCost") + num("packingCost");
+    var suggestedRaw = targetMargin < 100 ? total / (1 - targetMargin/100) : total;
+    var suggested = Math.max(Math.ceil((suggestedRaw - 99) / 100) * 100 + 99, 99);
+    var perKilo = oilMl > 0 ? Math.floor(1000 / density / oilMl) : 0;
+
+    /* --- header / slider --- */
+    document.getElementById("oilPctVal").textContent = pct + "%";
+    el.oilPct.style.setProperty("--fill", ((pct - 5) / 45 * 100) + "%");
+    document.getElementById("chartSub").textContent =
+      fmtNum(size,0) + " ml bottle \u00B7 " + pct + "% oil \u00B7 selling " + fmtRs(price);
+
+    var note = document.getElementById("lastingNote");
+    if (pct >= 40){
+      note.className = "note warn";
+      note.innerHTML = "<strong>" + pct + "% oil bohat zyada hai.</strong> Khushbu bhaari ho jayegi, spray theek nahi hoga, kapron par daagh ka dar hai, aur cost dugni ho jayegi &mdash; lasting sirf thodi si zyada milegi. 20&ndash;25% hi sahi jagah hai.";
+    } else if (pct >= 20 && pct <= 25){
+      note.className = "note";
+      note.innerHTML = "<strong>" + pct + "% &mdash; yehi sahi jagah hai.</strong> Achhe oil ke saath lasting takreeban <strong>6&ndash;8 ghante</strong> milti hai. Yaad rahe: lasting oil ki quality par bhi hoti hai, sirf percent par nahi.";
+    } else if (pct > 25){
+      note.className = "note";
+      note.innerHTML = "<strong>" + pct + "% extrait level hai.</strong> Lasting takreeban <strong>" + lastingText(pct) + "</strong>, lekin oil ka kharcha bhi usi hisaab se barh jata hai. Premium bottle ke liye theek hai.";
+    } else {
+      note.className = "note";
+      note.innerHTML = "<strong>" + pct + "% par lasting takreeban " + lastingText(pct) + ".</strong> Ye aam bazaar wala level hai. 6&ndash;8 ghante chahiye to 20&ndash;25% rakhen.";
+    }
+
+    document.getElementById("oilPerMlNote").textContent =
+      "Oil ka hisaab: " + fmtRs(oilPrice) + " per kilo = " + fmtRs(oilPerMl) + " per ml. " +
+      fmtNum(size,0) + " ml bottle mein " + fmtNum(oilMl,1) + " ml oil + " + fmtNum(baseMl,1) + " ml alcohol/base lagega.";
+    document.getElementById("packingTotalNote").textContent =
+      "Packing ka kul kharcha: " + fmtRs(packingTotal) + " per bottle (bottle + box + sticker + chhote kharche).";
+
+    /* --- big numbers --- */
+    document.getElementById("totalCost").textContent = fmtRs(total);
+    document.getElementById("profit").textContent = fmtRs(profit);
+    document.getElementById("profitDetail").textContent =
+      fmtNum(margin,0) + "% margin \u00B7 cost par " + fmtNum(markup,0) + "% munafa";
+    document.getElementById("profitBox").classList.toggle("loss", profit < 0);
+
+    /* --- chart --- */
+    var html = "";
+    rows.forEach(function(r){
+      var share = total > 0 ? r.amount / total * 100 : 0;
+      html += "<tr><td class=\"item\">" + r.name +
+        (r.detail ? "<small>" + r.detail + "</small>" : "") +
+        "<span class=\"bar\"><i style=\"width:" + Math.max(share, r.amount > 0 ? 2 : 0) + "%\"></i></span></td>" +
+        "<td class=\"amt\">" + fmtRs(r.amount) + "</td></tr>";
+    });
+    html += "<tr class=\"total\"><td>Total cost per bottle</td><td class=\"amt\">" + fmtRs(total) + "</td></tr>";
+    html += "<tr><td class=\"item\">Selling price<small>munafa " + fmtRs(profit) + " (" + fmtNum(margin,0) + "% margin)</small></td>" +
+      "<td class=\"amt\">" + fmtRs(price) + "</td></tr>";
+    document.getElementById("chartBody").innerHTML = html;
+
+    /* --- facts --- */
+    document.getElementById("factOilMl").textContent = fmtNum(oilMl,1) + " ml";
+    document.getElementById("factOilDetail").textContent = "+ " + fmtNum(baseMl,1) + " ml alcohol / base";
+    document.getElementById("factPerKilo").textContent = fmtNum(perKilo,0) + " bottles";
+    document.getElementById("factPerKiloDetail").textContent =
+      fmtNum(size,0) + " ml, " + pct + "% oil par";
+    document.getElementById("factSuggested").textContent = fmtRs(suggested);
+    document.getElementById("factSuggestedDetail").textContent = fmtNum(targetMargin,0) + "% margin ke liye, 99 wale rate par round up";
+    document.getElementById("factBreakeven").textContent = fmtRs(total);
+
+    /* --- batch --- */
+    var batchOilMl = oilMl * qty;
+    var batchBaseMl = baseMl * qty;
+    document.getElementById("batchSub").textContent = fmtNum(qty,0) + " bottles ka hisaab (" + fmtNum(size,0) + " ml, " + pct + "% oil)";
+    document.getElementById("batchOil").textContent = fmtNum(batchOilMl,0) + " ml";
+    document.getElementById("batchOilDetail").textContent =
+      "takreeban " + fmtNum(batchOilMl * density / 1000,2) + " kilo \u00B7 " + fmtRs(oilCost * qty);
+    document.getElementById("batchBase").textContent = fmtNum(batchBaseMl,0) + " ml";
+    document.getElementById("batchCost").textContent = fmtRs(total * qty);
+    var bp = document.getElementById("batchProfit");
+    bp.textContent = fmtRs(profit * qty);
+    bp.style.color = profit < 0 ? "var(--red)" : "";
+    document.getElementById("batchRevenue").textContent = "sale " + fmtRs(price * qty);
+
+    /* --- compare --- */
+    var fixed = total - oilCost - alcoholCost;
+    var cHtml = "";
+    [15,20,25,30,50].forEach(function(p){
+      var oMl = size * p / 100;
+      var c = fixed + oMl * oilPerMl + (size - oMl) * alcoholRate;
+      var pr = price - c;
+      cHtml += "<tr" + (p === pct ? " class=\"current\"" : "") + ">" +
+        "<td>" + p + "%" + (p === pct ? " (abhi)" : "") + "</td>" +
+        "<td class=\"hide-sm\">" + fmtNum(oMl,1) + " ml</td>" +
+        "<td>" + fmtRs(c) + "</td>" +
+        "<td>" + fmtRs(pr) + "</td>" +
+        "<td>" + lastingText(p) + "</td></tr>";
+    });
+    document.getElementById("compareBody").innerHTML = cHtml;
+
+    /* --- sticky bar --- */
+    document.getElementById("stickyCost").textContent = fmtRs(total);
+    var sp = document.getElementById("stickyProfit");
+    sp.textContent = fmtRs(profit);
+    sp.className = "amount " + (profit < 0 ? "red" : "green");
+
+    /* --- chips active state --- */
+    document.querySelectorAll("[data-chips-for]").forEach(function(group){
+      var target = group.getAttribute("data-chips-for");
+      var current = num(target);
+      group.querySelectorAll(".chip").forEach(function(chip){
+        chip.classList.toggle("active", parseFloat(chip.getAttribute("data-value")) === current);
+      });
+    });
+
+    /* --- copy summary --- */
+    var lines = ["Perfume Calculator - Cost Chart",
+      fmtNum(size,0) + " ml bottle, " + pct + "% oil (" + fmtNum(oilMl,1) + " ml oil + " + fmtNum(baseMl,1) + " ml alcohol/base)",
+      "------------------------------"];
+    rows.forEach(function(r){ lines.push(r.name + ": " + fmtRs(r.amount)); });
+    lines.push("------------------------------");
+    lines.push("Total cost per bottle: " + fmtRs(total));
+    lines.push("Selling price: " + fmtRs(price));
+    lines.push("Munafa per bottle: " + fmtRs(profit) + " (" + fmtNum(margin,0) + "% margin)");
+    lines.push("1 kilo oil se: " + fmtNum(perKilo,0) + " bottles");
+    lines.push(fmtNum(qty,0) + " bottles: cost " + fmtRs(total*qty) + ", sale " + fmtRs(price*qty) + ", munafa " + fmtRs(profit*qty));
+    lastSummary = lines.join("\n");
+  }
+
+  ids.forEach(function(id){
+    el[id].addEventListener("input", calc);
+    el[id].addEventListener("change", calc);
+  });
+
+  /* Plus / minus buttons: har rate bina type kiye badla ja sakta hai */
+  var STEPS = {
+    size:{step:5, min:1, max:1000}, oilPct:{step:1, min:5, max:50},
+    oilPrice:{step:500, min:0}, alcoholRate:{step:0.5, min:0},
+    density:{step:0.01, min:0.5, max:1.5},
+    bottleCost:{step:10, min:0}, boxCost:{step:10, min:0},
+    stickerCost:{step:5, min:0}, packingCost:{step:10, min:0},
+    deliveryCost:{step:10, min:0}, adsCost:{step:10, min:0},
+    sellingPrice:{step:50, min:0}, qty:{step:10, min:1},
+    targetMargin:{step:5, min:0, max:90}
+  };
+  function stepValue(id, dir){
+    var cfg = STEPS[id];
+    var v = num(id) + dir * cfg.step;
+    if (cfg.min !== undefined) v = Math.max(v, cfg.min);
+    if (cfg.max !== undefined) v = Math.min(v, cfg.max);
+    var decimals = (String(cfg.step).split(".")[1] || "").length;
+    el[id].value = v.toFixed(decimals);
+    calc();
+  }
+  function makeStepper(id, dir, label){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "stepper";
+    b.textContent = dir < 0 ? "\u2212" : "+";
+    b.setAttribute("aria-label", label + (dir < 0 ? " kam karo" : " zyada karo"));
+    b.addEventListener("click", function(){ stepValue(id, dir); });
+    return b;
+  }
+  ids.forEach(function(id){
+    if (id === "oilPct") return; /* slider ke buttons HTML mein hain */
+    var row = el[id].closest(".input-row");
+    if (!row) return;
+    var labelEl = document.querySelector('label[for="' + id + '"]');
+    var label = labelEl ? labelEl.textContent.replace(/\s+/g, " ").trim() : id;
+    row.insertBefore(makeStepper(id, -1, label), row.firstChild);
+    row.appendChild(makeStepper(id, 1, label));
+  });
+  document.querySelectorAll("[data-step-target]").forEach(function(b){
+    b.addEventListener("click", function(){
+      stepValue(b.getAttribute("data-step-target"), parseInt(b.getAttribute("data-dir"), 10));
+    });
+  });
+
+  document.querySelectorAll("[data-chips-for]").forEach(function(group){
+    var target = group.getAttribute("data-chips-for");
+    group.querySelectorAll(".chip").forEach(function(chip){
+      chip.addEventListener("click", function(){
+        el[target].value = chip.getAttribute("data-value");
+        calc();
+      });
+    });
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    ids.forEach(function(id){ el[id].value = DEFAULTS[id]; });
+    document.getElementById("copiedMsg").textContent = "";
+    calc();
+  });
+
+  document.getElementById("copyBtn").addEventListener("click", function(){
+    var msg = document.getElementById("copiedMsg");
+    function done(){ msg.textContent = "Copy ho gaya! WhatsApp par paste kar dein."; }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = lastSummary;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); }
+      catch(e){ msg.textContent = "Copy nahi hua, chart ka screenshot le lein."; }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(lastSummary).then(done, fallback);
+    } else { fallback(); }
+  });
+
+  calc();
+})();
+</script>
+</body>
+</html>
